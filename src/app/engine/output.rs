@@ -1,5 +1,5 @@
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use include_dir::Dir;
 
@@ -22,7 +22,7 @@ pub(super) fn render_dir(dir: &Dir<'_>, ctx: &Ctx, prefix: &Path, tree: &mut Tre
         if bytes.iter().all(u8::is_ascii_whitespace) {
             continue;
         }
-        let path = prefix.join(file.path());
+        let path = prefix.join(repo_path(file.path()));
         if tree.contains_key(&path) {
             return Err(PathCollision(path).into());
         }
@@ -36,6 +36,18 @@ pub(super) fn render_dir(dir: &Dir<'_>, ctx: &Ctx, prefix: &Path, tree: &mut Tre
         render_dir(sub, ctx, prefix, tree)?;
     }
     Ok(())
+}
+
+/// Suffix of a template stored under another name than the one it renders
+/// to: `cargo package` leaves out any folder holding a `Cargo.toml`, taking
+/// it for another package, so `rust.common` keeps `Cargo.toml.tmpl`.
+const TMPL_SUFFIX: &str = ".tmpl";
+
+/// Where a template lands in the repo: its path, minus [`TMPL_SUFFIX`].
+fn repo_path(path: &Path) -> PathBuf {
+    path.to_str()
+        .and_then(|text| text.strip_suffix(TMPL_SUFFIX))
+        .map_or_else(|| path.to_path_buf(), PathBuf::from)
 }
 
 /// Writes every file of `tree` under `root`, creating parent directories.
