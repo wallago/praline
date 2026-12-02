@@ -548,6 +548,23 @@ fn every_template_folder_is_rendered_by_its_option() {
     );
 }
 
+#[test]
+fn every_rust_crate_renders_its_manifest() {
+    for (active, tree) in renders() {
+        if active.contains(&OptId::RustCommon) {
+            assert!(
+                tree.contains_key(Path::new("Cargo.toml")),
+                "{active:?}: no Cargo.toml"
+            );
+        }
+        let kept: Vec<_> = tree
+            .keys()
+            .filter(|path| path.extension().is_some_and(|ext| ext == "tmpl"))
+            .collect();
+        assert!(kept.is_empty(), "{active:?}: kept `.tmpl`: {kept:?}");
+    }
+}
+
 /// `deps` as `(name, version range)` pairs, sorted.
 fn json_deps(deps: Option<&serde_json::Value>) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = deps

@@ -2,7 +2,7 @@ use super::context::active_in;
 use crate::app::{App, engine::context::is_member, opt::OptId};
 
 /// `rust.common`'s manifest, which holds the build profiles.
-const MEMBER_MANIFEST: &str = include_str!("../../../templates/rust.common/Cargo.toml");
+const MEMBER_MANIFEST: &str = include_str!("../../../templates/rust.common/Cargo.toml.tmpl");
 
 /// The build profiles of `rust.common`. Cargo only reads them at the
 /// workspace root, so members drop them (`{ifnot:workspace}`) and the root
