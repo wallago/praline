@@ -43,6 +43,11 @@ type Outcome = Result<(), String>;
 
 /// Runs `cmd` in `dir`; on failure, returns the command line and its stderr.
 fn run(dir: &Path, cmd: &str, args: &[&str]) -> Outcome {
+    run_with(dir, cmd, args, &[])
+}
+
+/// [`run`], with `envs` set for the command.
+fn run_with(dir: &Path, cmd: &str, args: &[&str], envs: &[(&str, &str)]) -> Outcome {
     let line = format!("`{cmd} {}` in {}", args.join(" "), dir.display());
     let mut command = Command::new(cmd);
     // `cargo test` describes praline to its tests through these; a user's
@@ -63,6 +68,7 @@ fn run(dir: &Path, cmd: &str, args: &[&str]) -> Outcome {
     let out = command
         .args(args)
         .current_dir(dir)
+        .envs(envs.iter().copied())
         .env("CARGO_TARGET_DIR", shared_target())
         .env("NO_COLOR", "1")
         .output()
@@ -324,6 +330,132 @@ fn generated_multi_app_repo_passes_its_gate(#[case] name: &str, #[case] apps: &[
         check_pwa_build(&repo.join("apps/site"))?;
     }
     run(&repo, "just", &["commits"])
+}
+
+//------------------------------------------------------------------//
+//                              Tauri                               //
+//------------------------------------------------------------------//
+
+/// Runs `just <args>` in `repo` inside its own flake's `shell`: the Tauri
+/// crate links the system webview, which only the generated flake provides.
+fn just_in_shell(repo: &Path, shell: &str, args: &[&str], envs: &[(&str, &str)]) -> Outcome {
+    let installable = format!(".#{shell}");
+    let mut all = vec!["develop", installable.as_str(), "--command", "just"];
+    all.extend(args);
+    run_with(repo, "nix", &all, envs)
+}
+
+#[rstest]
+#[case::tauri("e2e-tauri", &[], &["web", "web.react", "web.tauri"])]
+#[case::android_pwa(
+    "e2e-tauri-android-pwa",
+    &[],
+    &["web", "web.react", "web.pwa", "web.tauri", "web.tauri.android"],
+)]
+// The crate sits in `apps/phone/`, next to a Rust workspace it stays out of.
+#[case::apps(
+    "e2e-tauri-apps",
+    &["api:rust.server", "phone:web.react,web.tauri,web.tauri.android"],
+    &["cargo.deny", "cargo.audit", "cargo.udeps"],
+)]
+#[ignore = "slow, needs Nix, crates.io and the npm registry: run with `just e2e`"]
+fn generated_tauri_repo_passes_its_gate(
+    #[case] name: &str,
+    #[case] apps: &[&str],
+    #[case] opts: &[&str],
+) -> Outcome {
+    let all: Vec<&str> = ["just", "flake"]
+        .iter()
+        .chain(TOOLING)
+        .chain(opts)
+        .copied()
+        .collect();
+    let repo = generate_apps(name, apps, &all)?;
+    // A flake only sees what git tracks.
+    commit_all(&repo)?;
+    just_in_shell(&repo, "ci", &["ci"], &[])?;
+    run(&repo, "just", &["commits"])
+}
+
+/// Builds the release APK in the generated Android shell, signed with a
+/// throwaway key, and reads back its version and signer.
+#[test]
+#[ignore = "downloads the Android SDK and Gradle: run with `just e2e-android`"]
+fn generated_android_repo_builds_a_signed_apk() -> Outcome {
+    let name = "e2e-android-apk";
+    let all: Vec<&str> = ["just", "flake", "web", "web.react"]
+        .iter()
+        .chain(&["web.tauri", "web.tauri.android"])
+        .copied()
+        .collect();
+    let repo = generate(name, &all)?;
+    // The version `just release 1.2.3` would set: Android reads 1002003.
+    run(&repo, "npm", &["pkg", "set", "version=1.2.3"])?;
+    commit_all(&repo)?;
+
+    let keystore = repo.with_extension("jks");
+    let _ = fs::remove_file(&keystore);
+    let keystore_arg = keystore.to_string_lossy();
+    let password = "e2e-password";
+    run(
+        &repo,
+        "nix",
+        &[
+            "develop",
+            ".#android",
+            "--command",
+            "keytool",
+            "-genkeypair",
+            "-keystore",
+            &keystore_arg,
+            "-storetype",
+            "PKCS12",
+            "-alias",
+            name,
+            "-keyalg",
+            "RSA",
+            "-keysize",
+            "2048",
+            "-validity",
+            "1",
+            "-dname",
+            "CN=e2e",
+            "-storepass",
+            password,
+        ],
+    )?;
+    let envs = [
+        ("ANDROID_KEYSTORE", keystore_arg.as_ref()),
+        ("ANDROID_KEYSTORE_PASSWORD", password),
+    ];
+    just_in_shell(&repo, "android", &["apk", "out"], &envs)?;
+
+    let apk = format!("out/{name}-v1.2.3.apk");
+    ensure(repo.join(&apk).is_file(), || format!("no {apk}"))?;
+    ensure(repo.join(format!("{apk}.sha256")).is_file(), || {
+        format!("no {apk}.sha256")
+    })?;
+    let read = |args: &[&str]| -> Result<String, String> {
+        let mut all = vec!["develop", ".#android", "--command"];
+        all.extend(args);
+        let out = Command::new("nix")
+            .args(&all)
+            .current_dir(&repo)
+            .output()
+            .map_err(|err| format!("can't spawn nix: {err}"))?;
+        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+    };
+    let badging = read(&["aapt2", "dump", "badging", &apk])?;
+    ensure(
+        badging.contains("name='io.github.demo.e2e_android_apk'")
+            && badging.contains("versionCode='1002003'")
+            && badging.contains("versionName='1.2.3'"),
+        || format!("{apk}: unexpected package line:\n{badging}"),
+    )?;
+    let certs = read(&["apksigner", "verify", "--print-certs", &apk])?;
+    ensure(certs.contains("CN=e2e"), || {
+        format!("{apk}: not signed with the e2e key:\n{certs}")
+    })
 }
 
 //------------------------------------------------------------------//

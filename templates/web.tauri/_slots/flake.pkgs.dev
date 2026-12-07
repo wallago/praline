@@ -1,0 +1,3 @@
+# {ifnot:rust}
+rust-analyzer
+# {endif:rust}

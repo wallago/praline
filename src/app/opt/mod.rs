@@ -113,6 +113,12 @@ pub(crate) enum OptId {
     /// Installable PWA: manifest, icons and an offline service worker.
     #[strum(serialize = "web.pwa")]
     WebPwa,
+    /// Tauri 2 crate wrapping the built site in a native window.
+    #[strum(serialize = "web.tauri")]
+    WebTauri,
+    /// Signed Android APK of the Tauri app, attached to each release.
+    #[strum(serialize = "web.tauri.android")]
+    WebTauriAndroid,
 
     //------------------------------------------------------------------//
     //                               Repo                               //
@@ -176,6 +182,8 @@ impl OptId {
             Self::WebReact => Self::def_web_react(),
             Self::WebPages => Self::def_web_pages(),
             Self::WebPwa => Self::def_web_pwa(),
+            Self::WebTauri => Self::def_web_tauri(),
+            Self::WebTauriAndroid => Self::def_web_tauri_android(),
             Self::Editorconfig => Self::def_editorconfig(),
             Self::Typos => Self::def_typos(),
             Self::Lychee => Self::def_lychee(),

@@ -44,6 +44,9 @@ recipe.
 - `just check`, `just test`, `just lint`, `just fmt`: the fast loop.
   `just dev` serves the site; it doesn't exit, so ask the user to run it.
 <!-- {endif:web.react} -->
+<!-- {if:web.tauri} -->
+- `just tauri-dev` opens the app in a desktop window; it doesn't exit either.
+<!-- {endif:web.tauri} -->
 <!-- {endif:apps} -->
 <!-- {if:apps} -->
 - `just --list <app>` lists an app's recipes; run them as `<app>::check`,

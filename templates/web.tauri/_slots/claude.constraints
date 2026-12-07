@@ -1,0 +1,3 @@
+- The page doesn't import `@tauri-apps/api`: it stays a plain web app that also
+  runs in a browser. Add the package, and a capability, only for a native call.
+- The Tauri CLI is `cargo tauri`, from the flake, not an npm package.

@@ -1,0 +1,3 @@
+# {ifnot:rust}
+rust-overlay.url = "github:oxalica/rust-overlay";
+# {endif:rust}

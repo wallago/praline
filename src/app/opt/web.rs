@@ -11,6 +11,10 @@ static WEB_REACT: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/web.reac
 static WEB_PAGES: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/web.pages");
 /// `web.pwa` templates.
 static WEB_PWA: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/web.pwa");
+/// `web.tauri` templates.
+static WEB_TAURI: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/web.tauri");
+/// `web.tauri.android` templates.
+static WEB_TAURI_ANDROID: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/web.tauri.android");
 
 impl OptId {
     /// Web option definition: a group, switching the `{if:web}` blocks the
@@ -58,6 +62,28 @@ impl OptId {
             desc: "Installable PWA: web manifest, icons and an offline service worker.",
             _category: Some(Category::Build),
             emit: Emit::Dir(&WEB_PWA),
+            ..OptDef::default()
+        }
+    }
+
+    /// Web Tauri option definition.
+    pub(super) fn def_web_tauri() -> OptDef {
+        OptDef {
+            parent: Some(Self::WebReact),
+            desc: "Tauri 2 app: the built site in a native window, checked with the rest.",
+            _category: Some(Category::Build),
+            emit: Emit::Dir(&WEB_TAURI),
+            ..OptDef::default()
+        }
+    }
+
+    /// Web Tauri Android option definition.
+    pub(super) fn def_web_tauri_android() -> OptDef {
+        OptDef {
+            parent: Some(Self::WebTauri),
+            desc: "Signed Android APK, attached to each GitHub release for Obtainium.",
+            _category: Some(Category::Release),
+            emit: Emit::Dir(&WEB_TAURI_ANDROID),
             ..OptDef::default()
         }
     }

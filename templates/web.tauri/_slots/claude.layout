@@ -1,0 +1,4 @@
+- `src-tauri/`: the Tauri crate that wraps the built site in a native window.
+  `tauri.conf.json` points it at `dist/` and reads the version from
+  `package.json`; `capabilities/` lists what the page may call in Rust (only
+  Tauri's core). It is its own Cargo workspace, with its own `Cargo.lock`.
