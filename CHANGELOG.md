@@ -1,10 +1,29 @@
 # Changelog
 
-## 0.4.1 - 2026-11-26
+## 0.5.0 - 2026-12-07
+
+### 🚀 Features
+
+- *(templates)* Add web.tauri and web.tauri.android  by @wallago in [#57](https://github.com/wallago/praline/pull/57)
+- *(tui)* Rule out the options under a ruled-out option  by @wallago in [#55](https://github.com/wallago/praline/pull/55)
+
+
+**Full Changelog**: https://github.com/wallago/praline/compare/v0.4.1...v0.5.0
+
+## 0.4.1 - 2026-12-02
+
+### 🚀 Features
+
+- *(templates)* Add github.release, a two-step release for generated repos by @claude
 
 ### 🐛 Bug Fixes
 
-- *(release)* Pass git-cliff a SHA and write notes before publishing
+- *(package)* Ship rust.common and keep .direnv out of the crate  by @wallago in [#51](https://github.com/wallago/praline/pull/51)
+- *(release)* Pass git-cliff a SHA and write notes before publishing by @claude in [#46](https://github.com/wallago/praline/pull/46)
+
+### 🎨 Styling
+
+- *(templates)* Indent the release slot tests in steps of four by @claude in [#47](https://github.com/wallago/praline/pull/47)
 
 
 **Full Changelog**: https://github.com/wallago/praline/compare/v0.4.0...v0.4.1
