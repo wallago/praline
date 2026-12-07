@@ -521,7 +521,12 @@ fn every_slot_has_a_hub_and_a_contributor() {
         "contributed to, never declared: {orphans:?}"
     );
     // Filled by the engine itself, from the list of apps.
-    contributed.extend(["workspace.apps", "release.bump", "release.bins"]);
+    contributed.extend([
+        "workspace.apps",
+        "release.bump",
+        "release.bins",
+        "release.apks",
+    ]);
     let empty: Vec<_> = hubs.difference(&contributed).collect();
     assert!(
         empty.is_empty(),

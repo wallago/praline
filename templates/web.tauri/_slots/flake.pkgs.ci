@@ -1,0 +1,9 @@
+# {ifnot:rust}
+rust
+# {endif:rust}
+cargo-tauri
+# What the desktop webview links against.
+pkg-config
+webkitgtk_4_1
+libsoup_3
+openssl

@@ -9,6 +9,9 @@ use crate::app::{
 const BUMP: &str = "release.bump";
 /// Slot of `cd.yml` listing the binaries it packs, one quoted name a line.
 const BINS: &str = "release.bins";
+/// Slot of `cd.yml`'s Android job holding the command that builds and signs
+/// each Android app's APK into `dist/`.
+const APKS: &str = "release.apks";
 
 /// Fills `github.release`'s slots from the apps: they hold paths and names,
 /// which only the list of apps knows.
@@ -21,11 +24,22 @@ pub(super) fn fill(app: &App, slots: &mut Slots) {
     let multi = app.is_multi();
     let mut bump = Vec::new();
     let mut bins = Vec::new();
+    let mut apks = Vec::new();
     for (at, unit) in app.apps.iter().enumerate() {
         let active = active_in(app, at);
         if active.contains(&OptId::RustCommon) {
             let name = if multi { &unit.name } else { &app.name };
             bins.push(format!("\"{name}\""));
+        }
+        if active.contains(&OptId::WebTauriAndroid) {
+            let recipe = if multi {
+                format!("{}::apk", unit.name)
+            } else {
+                "apk".to_string()
+            };
+            apks.push(format!(
+                "nix develop .#android --command just {recipe} \"$GITHUB_WORKSPACE/dist\""
+            ));
         }
         if active.contains(&OptId::WebReact) {
             bump.push(if multi {
@@ -47,6 +61,9 @@ pub(super) fn fill(app: &App, slots: &mut Slots) {
     }
     if !bins.is_empty() {
         slots.insert(BINS.to_string(), vec![bins.join("\n") + "\n"]);
+    }
+    if !apks.is_empty() {
+        slots.insert(APKS.to_string(), vec![apks.join("\n") + "\n"]);
     }
 }
 
@@ -100,6 +117,37 @@ mod tests {
             Some("echo \"▶ bump the version to $version\"\nnpm pkg set version=\"$version\"\n")
         );
         assert_eq!(block(&slots, BINS).as_deref(), None);
+    }
+
+    #[test]
+    fn an_android_app_builds_its_apk_in_the_android_shell() {
+        let slots = filled(&[], &["web", "web.react", "web.tauri", "web.tauri.android"]);
+        assert_eq!(
+            block(&slots, APKS).as_deref(),
+            Some("nix develop .#android --command just apk \"$GITHUB_WORKSPACE/dist\"\n")
+        );
+        assert_eq!(block(&slots, BINS).as_deref(), None);
+    }
+
+    #[test]
+    fn a_tauri_app_without_android_builds_no_apk() {
+        let slots = filled(&[], &["web", "web.react", "web.tauri"]);
+        assert_eq!(block(&slots, APKS).as_deref(), None);
+    }
+
+    #[test]
+    fn an_android_app_among_several_builds_through_its_module() {
+        let slots = filled(
+            &[
+                "api:rust.server",
+                "phone:web.react,web.tauri,web.tauri.android",
+            ],
+            &[],
+        );
+        assert_eq!(
+            block(&slots, APKS).as_deref(),
+            Some("nix develop .#android --command just phone::apk \"$GITHUB_WORKSPACE/dist\"\n")
+        );
     }
 
     #[test]

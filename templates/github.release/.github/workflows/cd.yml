@@ -1,6 +1,6 @@
-# {if:rust.common}
+# {if:release.cd}
 # Runs on the tag `just release-publish` creates: the GitHub release and its
-# notes already exist, so this only adds the binaries to it.
+# notes already exist, so this only adds what it builds to it.
 name: CD
 on:
   push:
@@ -13,6 +13,7 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
 jobs:
+  # {if:rust.common}
   binaries:
     name: Binaries for ${{ matrix.target }}
     runs-on: ${{ matrix.os }}
@@ -61,5 +62,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: gh release upload "$TAG" dist/* --clobber
+  # {endif:rust.common}
   # {slot:release.cd.jobs}
-# {endif:rust.common}
+# {endif:release.cd}

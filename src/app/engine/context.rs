@@ -20,6 +20,9 @@ const WORKSPACE: &str = "workspace";
 const APPS: &str = "apps";
 /// Name `{if:}` takes for "the flake exports a home-manager or NixOS module".
 const FLAKE_MODULE: &str = "flake.module";
+/// Name `{if:}` takes for "a release builds something for `cd.yml` to attach":
+/// binaries, or an APK.
+const RELEASE_CD: &str = "release.cd";
 
 /// What every template can read. Built once per render, read-only after.
 #[derive(Debug)]
@@ -177,6 +180,10 @@ impl Ctx {
             return Ok(self.active.contains(&OptId::FlakeModuleHome)
                 || self.active.contains(&OptId::FlakeModuleNixos));
         }
+        if name == RELEASE_CD {
+            return Ok(self.active.contains(&OptId::RustCommon)
+                || self.active.contains(&OptId::WebTauriAndroid));
+        }
         let id: OptId = name
             .parse()
             .map_err(|_| <EngineError as Into<Error>>::into(UnknownOption(name.to_string())))?;
@@ -184,8 +191,8 @@ impl Ctx {
     }
 }
 
-/// The `{key}` placeholders: `name` is the app's (its crate or package), the
-/// rest are the repo's.
+/// The `{key}` placeholders: `name` and `ident` are the app's (its crate or
+/// package), the rest are the repo's.
 fn vars(app: &App, name: &str) -> Vec<(&'static str, String)> {
     vec![
         ("ident", ident(name)),
@@ -193,6 +200,7 @@ fn vars(app: &App, name: &str) -> Vec<(&'static str, String)> {
         ("repo", app.name.clone()),
         ("desc", app.desc.clone()),
         ("owner", app.owner.clone()),
+        ("owner_ident", ident(&app.owner)),
     ]
 }
 

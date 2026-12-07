@@ -1,0 +1,3 @@
+# {ifnot:rust}
+(import inputs.rust-overlay)
+# {endif:rust}

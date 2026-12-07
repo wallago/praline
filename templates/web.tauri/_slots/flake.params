@@ -1,0 +1,6 @@
+# {ifnot:rust}
+# ── Toolchain ─────────────────────────────────────────────
+rust = pkgs.rust-bin.nightly.latest.default.override {
+  extensions = [ "rust-src" ];
+};
+# {endif:rust}
