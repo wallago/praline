@@ -15,6 +15,8 @@ static WEB_PWA: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/web.pwa");
 static WEB_TAURI: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/web.tauri");
 /// `web.tauri.android` templates.
 static WEB_TAURI_ANDROID: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/web.tauri.android");
+/// `web.tauri.notif` templates.
+static WEB_TAURI_NOTIF: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/web.tauri.notif");
 
 impl OptId {
     /// Web option definition: a group, switching the `{if:web}` blocks the
@@ -84,6 +86,17 @@ impl OptId {
             desc: "Signed Android APK, attached to each GitHub release for Obtainium.",
             _category: Some(Category::Release),
             emit: Emit::Dir(&WEB_TAURI_ANDROID),
+            ..OptDef::default()
+        }
+    }
+
+    /// Web Tauri notification option definition.
+    pub(super) fn def_web_tauri_notif() -> OptDef {
+        OptDef {
+            parent: Some(Self::WebTauri),
+            desc: "Native notifications, desktop and Android, through the Web Notification API.",
+            _category: Some(Category::Build),
+            emit: Emit::Dir(&WEB_TAURI_NOTIF),
             ..OptDef::default()
         }
     }

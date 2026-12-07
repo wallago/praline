@@ -1,0 +1,3 @@
+- Notifications use the page's Web Notification API (`Notification`,
+  `Notification.requestPermission()`): in the app the notification plugin
+  stands in for it, on Android too, so the page needs no package.

@@ -80,6 +80,7 @@ praline --headless --name demo --owner you -D . -o flake -o just -o rust -o rust
 - `web.tauri` — Tauri 2 app: the built site in a native window, its crate checked by `just ci`
 - `web.tauri.android` — signed Android APK (`just apk`), attached to each release for
   [Obtainium](https://github.com/ImranR98/Obtainium)
+- `web.tauri.notif` — native notifications through the page's Web Notification API, Android included
 
 ### Repo
 
