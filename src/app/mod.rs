@@ -85,7 +85,8 @@ pub(crate) struct Row {
     pub(crate) id: OptId,
     /// Ticked.
     pub(crate) checked: bool,
-    /// Ruled out by a checked option it conflicts with.
+    /// Ruled out by a checked option it conflicts with, or under a listed
+    /// option that is.
     pub(crate) conflicted: bool,
     /// Ticked but not taking part: its parent or a requirement is off.
     pub(crate) idle: bool,
@@ -375,7 +376,7 @@ impl App {
             View::App(_) => self.checked(view),
         };
         let mut rows = Vec::new();
-        push_rows(&checked, &shown, None, 0, &mut rows);
+        push_rows(&checked, &shown, None, false, 0, &mut rows);
         // Options hoisted from under a hidden parent (`flake.package` under
         // the repo-wide `flake`) go after the app's own trees.
         let (own, hoisted): (Vec<Vec<Row>>, Vec<Vec<Row>>) = trees(rows)
@@ -424,27 +425,32 @@ fn trees(rows: Vec<Row>) -> Vec<Vec<Row>> {
 
 /// Pushes the rows `shown` lets through under `parent`, depth first. A shown
 /// option under a hidden parent is pushed where the parent would be.
+/// `blocked` says a listed ancestor is ruled out: checking anything under it
+/// would check that ancestor too, so its unchecked rows are ruled out as well.
 fn push_rows(
     checked: &HashSet<OptId>,
     shown: &dyn Fn(OptId) -> bool,
     parent: Option<OptId>,
+    blocked: bool,
     depth: usize,
     rows: &mut Vec<Row>,
 ) {
     for id in OptId::iter().filter(|id| id.def().parent == parent) {
         if !shown(id) {
-            push_rows(checked, shown, Some(id), depth, rows);
+            push_rows(checked, shown, Some(id), blocked, depth, rows);
             continue;
         }
         let is_checked = checked.contains(&id);
+        let ruled_out = !is_checked && checked.iter().any(|&c| id.conflicts_with(c));
+        let blocked = blocked || ruled_out;
         rows.push(Row {
             id,
             checked: is_checked,
-            conflicted: !is_checked && checked.iter().any(|&c| id.conflicts_with(c)),
+            conflicted: !is_checked && blocked,
             idle: is_checked && !id.is_active(checked),
             depth,
         });
-        push_rows(checked, shown, Some(id), depth + 1, rows);
+        push_rows(checked, shown, Some(id), blocked, depth + 1, rows);
     }
 }
 
@@ -615,5 +621,38 @@ mod tests {
         assert!(api.contains(&OptId::RustServer) && !api.contains(&OptId::Just));
         // One app per folder: the flake package assumes the app at the root.
         assert!(!api.contains(&OptId::FlakePackage));
+    }
+
+    /// Whether `id` is listed as ruled out in `view`.
+    fn conflicted(app: &App, view: View, id: OptId) -> bool {
+        app.rows(view)
+            .iter()
+            .any(|row| row.id == id && row.conflicted)
+    }
+
+    #[rstest]
+    #[case::the_parent(OptId::Rust)]
+    #[case::a_child(OptId::RustCommon)]
+    #[case::a_grandchild(OptId::RustServer)]
+    fn a_ruled_out_option_rules_out_what_sits_under_it(#[case] id: OptId) {
+        // web conflicts with rust, so nothing under rust can be checked.
+        let app = with_opts(&["web"]);
+        assert!(conflicted(&app, View::App(0), id));
+    }
+
+    #[test]
+    fn a_ruled_out_child_leaves_its_parent_open() {
+        // rust.firmware conflicts with rust.common, not with rust.
+        let app = with_opts(&["rust.firmware"]);
+        assert!(conflicted(&app, View::App(0), OptId::RustServer));
+        assert!(!conflicted(&app, View::App(0), OptId::Rust));
+    }
+
+    #[test]
+    fn the_repo_view_ignores_a_hidden_ruled_out_parent() {
+        // cargo.deny sits under rust.common, which the repo view hides: it
+        // can be checked without Rust, so web doesn't rule it out.
+        let app = with_opts(&["web"]);
+        assert!(!conflicted(&app, View::Repo, OptId::CargoDeny));
     }
 }
