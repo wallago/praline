@@ -119,6 +119,9 @@ pub(crate) enum OptId {
     /// Signed Android APK of the Tauri app, attached to each release.
     #[strum(serialize = "web.tauri.android")]
     WebTauriAndroid,
+    /// Native notifications for the Tauri app, through the Web Notification API.
+    #[strum(serialize = "web.tauri.notif")]
+    WebTauriNotif,
 
     //------------------------------------------------------------------//
     //                               Repo                               //
@@ -184,6 +187,7 @@ impl OptId {
             Self::WebPwa => Self::def_web_pwa(),
             Self::WebTauri => Self::def_web_tauri(),
             Self::WebTauriAndroid => Self::def_web_tauri_android(),
+            Self::WebTauriNotif => Self::def_web_tauri_notif(),
             Self::Editorconfig => Self::def_editorconfig(),
             Self::Typos => Self::def_typos(),
             Self::Lychee => Self::def_lychee(),

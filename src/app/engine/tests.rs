@@ -846,3 +846,27 @@ fn a_release_bumps_every_app_of_a_multi_app_repo() {
     let workflow = text(&tree, ".github/workflows/cd.yml");
     assert!(workflow.contains("\"api\"") && workflow.contains("\"worker\""));
 }
+
+#[test]
+fn tauri_notif_registers_the_plugin_and_its_permission() {
+    let base = ["web", "web.react", "web.tauri"];
+    let plain = render_apps(&[], &base);
+    let notif = render_apps(&[], &[&base[..], &["web.tauri.notif"]].concat());
+    for (path, line) in [
+        ("src-tauri/Cargo.toml", "tauri-plugin-notification = "),
+        (
+            "src-tauri/src/lib.rs",
+            "builder.plugin(tauri_plugin_notification::init())",
+        ),
+        (
+            "src-tauri/capabilities/default.json",
+            "\"notification:default\",",
+        ),
+    ] {
+        assert!(text(&notif, path).contains(line), "no `{line}` in {path}");
+        assert!(
+            !text(&plain, path).contains(line),
+            "`{line}` in plain {path}"
+        );
+    }
+}

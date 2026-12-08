@@ -350,12 +350,12 @@ fn just_in_shell(repo: &Path, shell: &str, args: &[&str], envs: &[(&str, &str)])
 #[case::android_pwa(
     "e2e-tauri-android-pwa",
     &[],
-    &["web", "web.react", "web.pwa", "web.tauri", "web.tauri.android"],
+    &["web", "web.react", "web.pwa", "web.tauri", "web.tauri.android", "web.tauri.notif"],
 )]
 // The crate sits in `apps/phone/`, next to a Rust workspace it stays out of.
 #[case::apps(
     "e2e-tauri-apps",
-    &["api:rust.server", "phone:web.react,web.tauri,web.tauri.android"],
+    &["api:rust.server", "phone:web.react,web.tauri,web.tauri.android,web.tauri.notif"],
     &["cargo.deny", "cargo.audit", "cargo.udeps"],
 )]
 #[ignore = "slow, needs Nix, crates.io and the npm registry: run with `just e2e`"]
