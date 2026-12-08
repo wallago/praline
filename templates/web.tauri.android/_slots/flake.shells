@@ -32,6 +32,8 @@ android =
   in
   pkgs.mkShell {
     ANDROID_HOME = sdk;
+    # GitHub runners set it to their own SDK; Gradle fails when the two differ.
+    ANDROID_SDK_ROOT = sdk;
     NDK_HOME = "${sdk}/ndk/${ndk}";
     JAVA_HOME = pkgs.jdk17.home;
     # Gradle's own aapt2 is a generic Linux binary, which NixOS can't run.
