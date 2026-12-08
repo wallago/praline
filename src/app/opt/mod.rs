@@ -110,9 +110,6 @@ pub(crate) enum OptId {
     /// GitHub Pages deploy of the built site.
     #[strum(serialize = "web.pages")]
     WebPages,
-    /// Installable PWA: manifest, icons and an offline service worker.
-    #[strum(serialize = "web.pwa")]
-    WebPwa,
     /// Tauri 2 crate wrapping the built site in a native window.
     #[strum(serialize = "web.tauri")]
     WebTauri,
@@ -184,7 +181,6 @@ impl OptId {
             Self::Web => Self::def_web(),
             Self::WebReact => Self::def_web_react(),
             Self::WebPages => Self::def_web_pages(),
-            Self::WebPwa => Self::def_web_pwa(),
             Self::WebTauri => Self::def_web_tauri(),
             Self::WebTauriAndroid => Self::def_web_tauri_android(),
             Self::WebTauriNotif => Self::def_web_tauri_notif(),

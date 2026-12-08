@@ -34,7 +34,7 @@ is not a reason to leave an option out: adding it is the point.
 | axum / an HTTP server                              | `rust.server` (+ `rust.server.ws`) |
 | rmcp / an MCP server                               | `rust.mcp` or `rust.mcp.http`    |
 | a websocket client, CAN bus, desktop notifications | `rust.client_ws`, `rust.can`, `rust.notif` |
-| `package.json` with Vite and React                 | `web`, `web.react` (+ `web.pages`, `web.pwa`) |
+| `package.json` with Vite and React                 | `web`, `web.react` (+ `web.pages`) |
 | any Rust crate                                     | `cargo.deny`, `cargo.audit`, `cargo.udeps` |
 | a crate published on crates.io                     | `github.release.crates`          |
 | any repo                                           | `just`, `flake`, `editorconfig`, `typos`, `lychee`, `git`, `github`, `github.ci`, `github.release`, `claude` |
