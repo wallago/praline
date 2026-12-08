@@ -83,13 +83,15 @@ impl Ctx {
         if !multi {
             release::fill(app, &mut slots);
         }
-        let name = if multi {
-            app.apps[at].name.clone()
+        let (name, just_mod) = if multi {
+            let name = app.apps[at].name.clone();
+            let just_mod = format!("{name}::");
+            (name, just_mod)
         } else {
-            app.name.clone()
+            (app.name.clone(), String::new())
         };
         Self {
-            vars: vars(app, &name),
+            vars: vars(app, &name, &just_mod),
             active,
             slots,
             workspace: is_member(app, at),
@@ -160,7 +162,7 @@ impl Ctx {
         }
         release::fill(app, &mut slots);
         Self {
-            vars: vars(app, &app.name),
+            vars: vars(app, &app.name, ""),
             active,
             slots,
             workspace: (0..app.apps.len()).any(|at| is_member(app, at)),
@@ -192,9 +194,11 @@ impl Ctx {
 }
 
 /// The `{key}` placeholders: `name` and `ident` are the app's (its crate or
-/// package), the rest are the repo's.
-fn vars(app: &App, name: &str) -> Vec<(&'static str, String)> {
+/// package), `just_mod` the `<app>::` its recipes take from the repo root
+/// (empty with one app), the rest are the repo's.
+fn vars(app: &App, name: &str, just_mod: &str) -> Vec<(&'static str, String)> {
     vec![
+        ("just_mod", just_mod.to_string()),
         ("ident", ident(name)),
         ("name", name.to_string()),
         ("repo", app.name.clone()),
