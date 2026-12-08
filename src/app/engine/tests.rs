@@ -870,3 +870,25 @@ fn tauri_notif_registers_the_plugin_and_its_permission() {
         );
     }
 }
+
+#[test]
+fn the_keystore_hint_names_the_app_module_with_several_apps() {
+    let release = ["just", "git", "github", "github.release"];
+    let one = render_apps(&["phone:web.react,web.tauri,web.tauri.android"], &release);
+    assert!(text(&one, "just/android.just").contains("run \\`just android-keystore\\`"));
+    let two = render_apps(
+        &[
+            "api:rust.server",
+            "phone:web.react,web.tauri,web.tauri.android",
+        ],
+        &release,
+    );
+    let just = text(&two, "apps/phone/just/android.just");
+    assert!(
+        just.contains("run \\`just phone::android-keystore\\`"),
+        "{just}"
+    );
+    let cd = text(&two, ".github/workflows/cd.yml");
+    assert!(cd.contains("run just <app>::android-keystore"), "{cd}");
+    assert!(!cd.contains("run just android-keystore"), "{cd}");
+}
