@@ -76,7 +76,6 @@ praline --headless --name demo --owner you -D . -o flake -o just -o rust -o rust
 - `web` — parent of the web stacks
 - `web.react` — Vite + React + TypeScript app, with Vitest and Biome
 - `web.pages` — GitHub Pages deploy of the built site
-- `web.pwa` — installable PWA: manifest, icons and an offline service worker
 - `web.tauri` — Tauri 2 app: the built site in a native window, its crate checked by `just ci`
 - `web.tauri.android` — signed Android APK (`just apk`), attached to each release for
   [Obtainium](https://github.com/ImranR98/Obtainium)
