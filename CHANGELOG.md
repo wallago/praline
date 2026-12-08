@@ -1,14 +1,24 @@
 # Changelog
 
-## 0.5.0 - 2026-12-07
+## 0.5.1 - 2026-12-08
 
 ### 🚀 Features
 
+- *(templates)* Add web.tauri.notif  by @wallago in [#61](https://github.com/wallago/praline/pull/61)
 - *(templates)* Add web.tauri and web.tauri.android  by @wallago in [#57](https://github.com/wallago/praline/pull/57)
 - *(tui)* Rule out the options under a ruled-out option  by @wallago in [#55](https://github.com/wallago/praline/pull/55)
 
+### 🐛 Bug Fixes
 
-**Full Changelog**: https://github.com/wallago/praline/compare/v0.4.1...v0.5.0
+- *(templates)* Set ANDROID_SDK_ROOT in the Android shell  by @wallago in [#63](https://github.com/wallago/praline/pull/63)
+- *(templates)* Add Android platform 36 and name the app in keystore hints  by @wallago in [#62](https://github.com/wallago/praline/pull/62)
+
+### ⚙️ Miscellaneous Tasks
+
+- *(links)* Skip changelog compare links to unpublished tags  by @wallago in [#60](https://github.com/wallago/praline/pull/60)
+
+
+**Full Changelog**: https://github.com/wallago/praline/compare/v0.4.1...v0.5.1
 
 ## 0.4.1 - 2026-12-02
 
