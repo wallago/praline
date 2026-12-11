@@ -1,0 +1,6 @@
+"Bash(just db-start*)",
+"Bash(just db-test*)",
+"Bash(just db-new*)",
+"Bash(just db-diff*)",
+"Bash(supabase status*)",
+"Bash(supabase migration list*)",

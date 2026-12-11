@@ -1,0 +1,4 @@
+
+[supabase]
+# The local stack (`just db-start`); a hosted project gives its own.
+database_url = "postgresql://postgres:postgres@127.0.0.1:54322/postgres"

@@ -1,0 +1,7 @@
+
+sqlx = { version = "0.9.1", default-features = false, features = [
+  "derive",
+  "postgres",
+  "runtime-tokio",
+  "tls-rustls-ring-native-roots",
+] }

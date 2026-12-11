@@ -1,0 +1,2 @@
+/// Supabase config.
+pub(crate) supabase: supabase::SupabaseConfig,

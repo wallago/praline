@@ -13,6 +13,8 @@ mod just;
 mod repo;
 /// Rust options.
 mod rust;
+/// Supabase options.
+mod supabase;
 /// Web options.
 mod web;
 
@@ -53,6 +55,13 @@ pub(crate) enum OptId {
     FlakeModuleNixos,
 
     //------------------------------------------------------------------//
+    //                             Supabase                             //
+    //------------------------------------------------------------------//
+    /// Supabase database: migrations, seed, pgTAP tests and a local stack.
+    #[strum(serialize = "supabase")]
+    Supabase,
+
+    //------------------------------------------------------------------//
     //                               Rust                               //
     //------------------------------------------------------------------//
     /// Parent of the Rust options; writes deps for other options.
@@ -70,6 +79,9 @@ pub(crate) enum OptId {
     /// Websocket layer for sever module.
     #[strum(serialize = "rust.server.ws")]
     RustServerWS,
+    /// Server reads the Supabase database with sqlx.
+    #[strum(serialize = "rust.server.supabase")]
+    RustServerSupabase,
     /// CAN bus module and its Cargo dependencies.
     #[strum(serialize = "rust.can")]
     RustCan,
@@ -113,6 +125,9 @@ pub(crate) enum OptId {
     /// Installable PWA: manifest, icons and an offline service worker.
     #[strum(serialize = "web.pwa")]
     WebPwa,
+    /// Typed Supabase client for the web app.
+    #[strum(serialize = "web.supabase")]
+    WebSupabase,
     /// Tauri 2 crate wrapping the built site in a native window.
     #[strum(serialize = "web.tauri")]
     WebTauri,
@@ -167,11 +182,13 @@ impl OptId {
             Self::FlakePackage => Self::def_flake_package(),
             Self::FlakeModuleHome => Self::def_flake_module_home(),
             Self::FlakeModuleNixos => Self::def_flake_module_nixos(),
+            Self::Supabase => Self::def_supabase(),
             Self::Rust => Self::def_rust(),
             Self::RustCommon => Self::def_rust_common(),
             Self::RustFirmware => Self::def_rust_firmware(),
             Self::RustServer => Self::def_rust_server(),
             Self::RustServerWS => Self::def_rust_server_ws(),
+            Self::RustServerSupabase => Self::def_rust_server_supabase(),
             Self::RustCan => Self::def_rust_can(),
             Self::RustClientWS => Self::def_rust_client_ws(),
             Self::RustNotif => Self::def_rust_notif(),
@@ -185,6 +202,7 @@ impl OptId {
             Self::WebReact => Self::def_web_react(),
             Self::WebPages => Self::def_web_pages(),
             Self::WebPwa => Self::def_web_pwa(),
+            Self::WebSupabase => Self::def_web_supabase(),
             Self::WebTauri => Self::def_web_tauri(),
             Self::WebTauriAndroid => Self::def_web_tauri_android(),
             Self::WebTauriNotif => Self::def_web_tauri_notif(),
