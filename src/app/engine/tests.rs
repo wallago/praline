@@ -359,8 +359,12 @@ fn package_of(command: &str) -> Option<String> {
         .split_whitespace()
         .skip_while(|word| word.contains('='));
     let program = words.next()?;
-    if matches!(program, "cd" | "echo" | "test" | "true") {
+    // Shell builtins, and what every Nix shell's stdenv brings.
+    if matches!(program, "cd" | "echo" | "test" | "true" | "mkdir" | "diff") {
         return None;
+    }
+    if program == "supabase" {
+        return Some("supabase-cli".into());
     }
     if program == "cargo" {
         let sub = words.next().unwrap_or_default();

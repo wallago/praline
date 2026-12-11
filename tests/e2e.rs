@@ -333,6 +333,80 @@ fn generated_multi_app_repo_passes_its_gate(#[case] name: &str, #[case] apps: &[
 }
 
 //------------------------------------------------------------------//
+//                             Supabase                             //
+//------------------------------------------------------------------//
+
+/// Stops `repo`'s local Supabase stack when dropped, failed case or not: the
+/// next case's stack needs the same ports.
+struct Stack<'a>(&'a Path);
+
+impl Drop for Stack<'_> {
+    fn drop(&mut self) {
+        let _ = run(
+            self.0,
+            "nix",
+            &[
+                "develop",
+                ".#ci",
+                "--command",
+                "supabase",
+                "stop",
+                "--no-backup",
+            ],
+        );
+    }
+}
+
+/// Generates each Supabase setup and runs its gate in the generated CI shell,
+/// against a real local stack: the migrations apply, the pgTAP policy tests
+/// pass, the server's queries and the web app's client read the schema, and
+/// the committed TypeScript types match it.
+///
+/// One test, not one case each: every stack binds the same ports, so they run
+/// one after the other.
+#[test]
+#[ignore = "slow, needs Docker, Nix, crates.io and the npm registry: run with `just e2e-supabase`"]
+fn generated_supabase_repos_pass_their_gate() -> Outcome {
+    let server: Vec<&str> = BASE
+        .iter()
+        .chain(TOOLING)
+        .chain(RUST_TOOLS)
+        .chain(&["rust.server", "supabase", "rust.server.supabase"])
+        .copied()
+        .collect();
+    let web: Vec<&str> = WEB_BASE
+        .iter()
+        .chain(TOOLING)
+        .chain(&["supabase", "web.supabase"])
+        .copied()
+        .collect();
+    let shared: Vec<&str> = SHARED
+        .iter()
+        .chain(TOOLING)
+        .chain(&["supabase"])
+        .copied()
+        .collect();
+    // One database, read by a server and a site.
+    let apps = [
+        "api:rust.server,rust.server.supabase",
+        "site:web.react,web.supabase",
+    ];
+    let setups: [(&str, &[&str], &[&str]); 3] = [
+        ("e2e-supabase-server", &[], &server),
+        ("e2e-supabase-web", &[], &web),
+        ("e2e-supabase-apps", &apps, &shared),
+    ];
+    for (name, apps, opts) in setups {
+        let repo = generate_apps(name, apps, opts)?;
+        // A flake only sees what git tracks.
+        commit_all(&repo)?;
+        let _stack = Stack(&repo);
+        just_in_shell(&repo, "ci", &["ci"], &[])?;
+    }
+    Ok(())
+}
+
+//------------------------------------------------------------------//
 //                              Tauri                               //
 //------------------------------------------------------------------//
 

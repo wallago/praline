@@ -1,0 +1,2 @@
+- `src/server/notes.rs`: `GET /notes`, read from the Supabase database with sqlx;
+  its `#[ignore]`d tests need the local stack, and the `test-live` recipe runs them.

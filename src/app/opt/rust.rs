@@ -15,6 +15,9 @@ static RUST_COMMON: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/rust.c
 static RUST_SERVER: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/rust.server");
 /// `rust.server.ws` templates.
 static RUST_SERVER_WS: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/rust.server.ws");
+/// `rust.server.supabase` templates.
+static RUST_SERVER_SUPABASE: Dir<'_> =
+    include_dir!("$CARGO_MANIFEST_DIR/templates/rust.server.supabase");
 /// `rust.can` templates.
 static RUST_CAN: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/rust.can");
 /// `rust.client_ws` templates.
@@ -76,6 +79,18 @@ impl OptId {
             desc: "HTTP server with axum, run next to the other components.",
             _category: Some(Category::Build),
             emit: Emit::Dir(&RUST_SERVER),
+            ..OptDef::default()
+        }
+    }
+
+    /// Rust Server Supabase option definition.
+    pub(super) fn def_rust_server_supabase() -> OptDef {
+        OptDef {
+            parent: Some(Self::RustServer),
+            requires: &[Self::Supabase],
+            desc: "Read the Supabase database with sqlx: a pool and a GET /notes route.",
+            _category: Some(Category::Build),
+            emit: Emit::Dir(&RUST_SERVER_SUPABASE),
             ..OptDef::default()
         }
     }
