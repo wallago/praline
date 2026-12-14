@@ -56,6 +56,14 @@ praline --headless --name demo --owner you -D . -o flake -o just -o rust -o rust
 - `flake.module.nixos` — NixOS module
 - `just` — `justfile` with the check, lint, fmt and ci recipes
 
+### Database
+
+- `supabase` — Supabase database: migrations, seed, pgTAP tests of its policies,
+  and a local stack in Docker (`just db-start`), all checked by `just db-test`
+- `rust.server.supabase` — the server reads it through the REST API with the
+  secret key (`GET /notes`)
+- `web.supabase` — typed supabase-js client, its types generated from the schema
+
 ### Rust
 
 - `rust` — parent of the Rust options

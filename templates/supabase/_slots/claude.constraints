@@ -1,0 +1,6 @@
+- The local Supabase stack runs in Docker: start it (`supabase start`) before
+  anything that reads the database.
+- Change the schema with a new migration (`supabase migration new NAME`), never
+  by editing one that is already applied. A new table gets row level security,
+  its policies, and explicit grants: the API sees nothing that isn't granted.
+- `supabase db push` changes the hosted database: it is the user's to run.
