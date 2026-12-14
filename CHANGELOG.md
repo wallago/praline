@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 - 2026-12-14
+
+### 🚀 Features
+
+- *(templates)* Add supabase database options  by @wallago in [#66](https://github.com/wallago/praline/pull/66)
+
+
+**Full Changelog**: https://github.com/wallago/praline/compare/v0.5.1...v0.6.0
+
 ## 0.5.1 - 2026-12-08
 
 ### 🚀 Features
