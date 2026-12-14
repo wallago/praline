@@ -45,8 +45,8 @@ impl SupabaseConfig {
         let key = key.trim();
         if key.is_empty() {
             return Err(Error::Config(format!(
-                "no Supabase secret key: set `[supabase] key_file` or ${KEY_ENV} \
-                 (`supabase status` shows the local stack's)"
+                "no Supabase secret key: set `[supabase] key_file` or ${KEY_ENV}; \
+                `supabase status` shows the local stack's"
             )));
         }
         Ok(key.to_string())
