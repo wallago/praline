@@ -88,7 +88,7 @@ impl OptId {
         OptDef {
             parent: Some(Self::RustServer),
             requires: &[Self::Supabase],
-            desc: "Read the Supabase database with sqlx: a pool and a GET /notes route.",
+            desc: "Read Supabase with the secret key, through its REST API: a GET /notes route.",
             _category: Some(Category::Build),
             emit: Emit::Dir(&RUST_SERVER_SUPABASE),
             ..OptDef::default()

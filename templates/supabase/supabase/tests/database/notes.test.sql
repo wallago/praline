@@ -1,7 +1,7 @@
 -- Run by `supabase test db` (`just db-test`), each file in a rolled-back
 -- transaction, so it leaves the database as it found it.
 begin;
-select plan(5);
+select plan(6);
 
 select has_table('public', 'notes', 'notes exists');
 select is(
@@ -31,6 +31,13 @@ select throws_ok(
   '42501',
   null,
   'a note needs its author signed in'
+);
+
+reset role;
+set local role service_role;
+select ok(
+  exists (select from public.notes where body = 'written by the test'),
+  'a server holding the secret key reads the notes'
 );
 
 select * from finish();

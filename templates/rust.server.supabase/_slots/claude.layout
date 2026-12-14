@@ -1,2 +1,4 @@
-- `src/server/notes.rs`: `GET /notes`, read from the Supabase database with sqlx;
-  its `#[ignore]`d tests need the local stack, and the `test-live` recipe runs them.
+- `src/server/notes.rs`: `GET /notes`, read through the Supabase REST API with the
+  secret key (`[supabase] key_file` or `$SUPABASE_SECRET_KEY`), which bypasses row
+  level security: it stays on the server. Its `#[ignore]`d test needs the local stack,
+  and the `test-live` recipe runs it.

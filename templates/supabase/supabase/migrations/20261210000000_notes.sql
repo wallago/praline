@@ -21,3 +21,6 @@ create policy "authors add their own notes"
 -- The Data API only sees what is granted; the policies above then filter rows.
 grant select on public.notes to anon, authenticated;
 grant insert (body) on public.notes to authenticated;
+-- A server holding the secret key acts as service_role, which skips the
+-- policies but still needs the grant.
+grant select, insert, update, delete on public.notes to service_role;

@@ -79,7 +79,7 @@ pub(crate) enum OptId {
     /// Websocket layer for sever module.
     #[strum(serialize = "rust.server.ws")]
     RustServerWS,
-    /// Server reads the Supabase database with sqlx.
+    /// Server reads Supabase through its REST API, with the secret key.
     #[strum(serialize = "rust.server.supabase")]
     RustServerSupabase,
     /// CAN bus module and its Cargo dependencies.
