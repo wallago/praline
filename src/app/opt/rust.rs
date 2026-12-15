@@ -7,6 +7,12 @@ use crate::app::{
 
 /// `rust.firmware` templates.
 static RUST_FIRMWARE: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/rust.firmware");
+/// `rust.firmware.wifi` templates.
+static RUST_FIRMWARE_WIFI: Dir<'_> =
+    include_dir!("$CARGO_MANIFEST_DIR/templates/rust.firmware.wifi");
+/// `rust.firmware.wokwi` templates.
+static RUST_FIRMWARE_WOKWI: Dir<'_> =
+    include_dir!("$CARGO_MANIFEST_DIR/templates/rust.firmware.wokwi");
 /// `rust` templates.
 static RUST: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/rust");
 /// `rust.common` templates.
@@ -64,9 +70,33 @@ impl OptId {
         OptDef {
             parent: Some(Self::Rust),
             conflicts: &[Self::RustCommon],
-            desc: "no_std firmware crate for a microcontroller, flashed with probe-rs.",
+            desc: "ESP32-P4 firmware on ESP-IDF's std, flashed with espflash.",
             _category: Some(Category::Build),
             emit: Emit::Dir(&RUST_FIRMWARE),
+            ..OptDef::default()
+        }
+    }
+
+    /// Rust Firmware Wi-Fi option definition.
+    pub(super) fn def_rust_firmware_wifi() -> OptDef {
+        OptDef {
+            parent: Some(Self::RustFirmware),
+            desc: "Wi-Fi station through a co-processor (esp_hosted), network set at build.",
+            _category: Some(Category::Build),
+            emit: Emit::Dir(&RUST_FIRMWARE_WIFI),
+            ..OptDef::default()
+        }
+    }
+
+    /// Rust Firmware Wokwi option definition.
+    pub(super) fn def_rust_firmware_wokwi() -> OptDef {
+        OptDef {
+            parent: Some(Self::RustFirmware),
+            desc: "Boot the firmware in Wokwi's simulator, locally and in CI.",
+            _category: Some(Category::Build),
+            emit: Emit::Dir(&RUST_FIRMWARE_WOKWI),
+            // Its CI job builds and boots the image at the repo's root.
+            single_app_only: true,
             ..OptDef::default()
         }
     }

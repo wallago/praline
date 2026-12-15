@@ -1,0 +1,7 @@
+# Runs the firmware in Wokwi's simulator: `just sim`, or the Simulate job in
+# CI. Both need a token from https://wokwi.com/dashboard/ci in
+# $WOKWI_CLI_TOKEN.
+[wokwi]
+version  = 1
+firmware = "target/{name}.bin"
+elf      = "target/riscv32imafc-esp-espidf/release/{name}"

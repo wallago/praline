@@ -1,0 +1,7 @@
+- `src/main.rs`: the firmware. Brings ESP-IDF up, then logs a heartbeat;
+  only builds for the chip.
+- `src/lib.rs`: logic that doesn't touch the hardware, tested on the host
+  (`cargo test --lib --target <host triple>`). Move anything testable here.
+- `.cargo/config.toml`: the chip's target and the ESP-IDF version.
+- `sdkconfig.defaults`: ESP-IDF settings, board-specific ones included
+  (chip revision, flash size, PSRAM).

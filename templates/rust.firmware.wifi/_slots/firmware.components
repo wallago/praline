@@ -1,0 +1,7 @@
+# Wi-Fi comes from a co-processor over SDIO: `esp_wifi_remote` gives the
+# usual `esp_wifi` API, `esp_hosted` carries it to the co-processor.
+[[package.metadata.esp-idf-sys.extra_components]]
+remote_component = { name = "espressif/esp_wifi_remote", version = "1.6" }
+
+[[package.metadata.esp-idf-sys.extra_components]]
+remote_component = { name = "espressif/esp_hosted", version = "2.13" }

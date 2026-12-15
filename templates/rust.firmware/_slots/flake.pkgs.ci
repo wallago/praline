@@ -1,0 +1,7 @@
+# ESP-IDF's build: esp-idf-sys fetches ESP-IDF and its compilers, then
+# builds it with these.
+cmake
+ninja
+python3
+ldproxy
+espflash

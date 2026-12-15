@@ -68,7 +68,9 @@ praline --headless --name demo --owner you -D . -o flake -o just -o rust -o rust
 
 - `rust` — parent of the Rust options
 - `rust.common` — base crate: `Cargo.toml`, entry point, args, config, error and prelude
-- `rust.firmware` — `no_std` firmware crate, flashed with probe-rs
+- `rust.firmware` — ESP32-P4 firmware on ESP-IDF's std, flashed with espflash
+- `rust.firmware.wifi` — Wi-Fi station through a co-processor (esp_hosted)
+- `rust.firmware.wokwi` — the firmware booted in Wokwi's simulator, locally and in CI
 - `rust.server` / `rust.server.ws` — server module, and its websocket layer
 - `rust.client_ws` — websocket client
 - `rust.can` — CAN bus module

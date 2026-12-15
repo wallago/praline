@@ -1,0 +1,2 @@
+- `wokwi.toml`, `diagram.json`: the firmware in Wokwi's simulator, booted
+  until its heartbeat logs, locally and by CI's Simulate job.

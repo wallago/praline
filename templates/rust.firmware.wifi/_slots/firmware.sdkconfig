@@ -1,0 +1,9 @@
+
+# ── Wi-Fi co-processor (esp_hosted over SDIO) ───────────────
+# The chip that runs Wi-Fi, flashed with esp_hosted's slave firmware.
+# Defaults to the ESP32-C6; a C5 gives dual-band Wi-Fi 6.
+# CONFIG_SLAVE_IDF_TARGET_ESP32C5=y
+# SDIO slot 1 by default (slot 0 is usually the microSD). The pins default
+# to Espressif's P4 boards: CLK 18, CMD 19, D0-D3 14-17, reset 54.
+# CONFIG_ESP_HOSTED_PRIV_SDIO_PIN_CLK_SLOT_1=18
+# CONFIG_ESP_HOSTED_SDIO_GPIO_RESET_SLAVE=54

@@ -1,0 +1,4 @@
+// Kept for as long as the firmware runs: dropping it stops Wi-Fi. This
+// takes every peripheral; once the app needs pins too, take them once above
+// and pass `peripherals.modem` here.
+let _wifi = wifi::start(Peripherals::take()?.modem)?;

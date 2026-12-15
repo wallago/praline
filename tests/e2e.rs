@@ -451,6 +451,36 @@ fn generated_tauri_repo_passes_its_gate(
     run(&repo, "just", &["commits"])
 }
 
+//------------------------------------------------------------------//
+//                             Firmware                             //
+//------------------------------------------------------------------//
+
+#[rstest]
+#[case::bare("e2e-firmware", &[])]
+// Wi-Fi pulls ESP-IDF components from Espressif's registry; Wokwi only adds
+// files, its run needs a token.
+#[case::wifi_wokwi(
+    "e2e-firmware-wifi-wokwi",
+    &["rust.firmware.wifi", "rust.firmware.wokwi"],
+)]
+#[ignore = "downloads and builds ESP-IDF: run with `just e2e-firmware`"]
+fn generated_firmware_repo_passes_its_gate(#[case] name: &str, #[case] opts: &[&str]) -> Outcome {
+    let all: Vec<&str> = ["just", "flake", "rust", "rust.firmware"]
+        .iter()
+        .chain(TOOLING)
+        .chain(opts)
+        .copied()
+        .collect();
+    let repo = generate(name, &all)?;
+    // A flake only sees what git tracks.
+    commit_all(&repo)?;
+    // Builds, lints and tests the firmware, all in the flake's pinned toolchain.
+    just_in_shell(&repo, "ci", &["ci"], &[])?;
+    // The image Wokwi boots and `espflash` writes.
+    just_in_shell(&repo, "ci", &["image"], &[])?;
+    run(&repo, "just", &["commits"])
+}
+
 /// Builds the release APK in the generated Android shell, signed with a
 /// throwaway key, and reads back its version and signer.
 #[test]

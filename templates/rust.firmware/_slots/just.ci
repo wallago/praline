@@ -1,1 +1,4 @@
+@just fmt-check
+@just lint
+@just test
 @just build

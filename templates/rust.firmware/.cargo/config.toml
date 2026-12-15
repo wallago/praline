@@ -1,0 +1,18 @@
+# Plain `cargo build` targets the chip. Host tests pass `--target` (see
+# `just test`).
+[build]
+target = "riscv32imafc-esp-espidf"
+
+[target.riscv32imafc-esp-espidf]
+linker = "ldproxy"
+runner = "espflash flash --monitor"
+
+# A tier 3 target: std is built from source, which needs `rust-src`.
+[unstable]
+build-std = ["std", "panic_abort"]
+
+[env]
+MCU = "esp32p4"
+# The ESP-IDF tag esp-idf-sys downloads and builds. Keep it here rather than
+# in `Cargo.toml`: components read `$ESP_IDF_VERSION` in their Kconfig.
+ESP_IDF_VERSION = "5.5.6"

@@ -1,0 +1,56 @@
+[package]
+name = "{name}"
+version = "0.1.0"
+description = "{desc}"
+authors = ["{owner}"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/{owner}/{repo}"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+# The binary is the firmware: it only builds for the chip. The library holds
+# the logic, which `just test` runs on the host.
+[[bin]]
+name = "{name}"
+test = false
+harness = false
+
+[dependencies]
+log = "0.4.35"
+
+[target.'cfg(target_os = "espidf")'.dependencies]
+esp-idf-svc = "0.54.2"
+
+[build-dependencies]
+embuild = { version = "0.33.7", features = ["espidf"] }
+
+[package.metadata.esp-idf-sys]
+esp_idf_sdkconfig_defaults = ["sdkconfig.defaults"]
+# {slot:firmware.components}
+
+[lints.rust]
+missing_docs                  = "warn"
+missing_debug_implementations = "warn"
+unreachable_pub               = "warn"
+unused_qualifications         = "warn"
+
+[lints.clippy]
+pedantic                      = { level = "warn", priority = -1 }
+unwrap_used                   = "warn"
+expect_used                   = "warn"
+panic                         = "warn"
+todo                          = "warn"
+dbg_macro                     = "warn"
+print_stdout                  = "warn"
+missing_docs_in_private_items = "warn"
+
+# Flash is the scarce resource: optimize for size, keep symbols for the
+# backtraces `espflash monitor` decodes.
+[profile.release]
+opt-level = "s"
+debug     = true
+
+[profile.dev]
+opt-level = "z"
+debug     = true

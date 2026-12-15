@@ -44,6 +44,14 @@ jobs:
         with:
           key: ${{ matrix.recipe }}
       # {endif:rust.common}
+      # {if:rust.firmware}
+      # ESP-IDF and its compilers (.embuild) take most of a firmware build.
+      - name: Cache ESP-IDF and the firmware build
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.recipe }}
+          cache-directories: .embuild
+      # {endif:rust.firmware}
       # {if:web.react}
       - name: Cache the pnpm store
         uses: actions/cache@v6
@@ -85,6 +93,7 @@ jobs:
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
   # {endif:cargo.codecov}
+  # {slot:github.ci.jobs}
   nix:
     name: Nix flake
     runs-on: ubuntu-latest
