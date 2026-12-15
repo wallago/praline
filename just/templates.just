@@ -3,7 +3,7 @@
 # Generate each setup, then run its own `just ci` (slow, needs crates.io, npm and the dev shell's tools)
 [group('templates')]
 e2e *ARGS:
-    cargo nextest run --test e2e --run-ignored only -E 'not test(/_apk$/) and not test(/supabase/)' {{ ARGS }}
+    cargo nextest run --test e2e --run-ignored only -E 'not test(/_apk$/) and not test(/supabase/) and not test(/_firmware_/)' {{ ARGS }}
 
 # Build and sign a generated Android app's APK (downloads the Android SDK and Gradle)
 [group('templates')]
@@ -14,6 +14,11 @@ e2e-android:
 [group('templates')]
 e2e-supabase:
     cargo nextest run --test e2e --run-ignored only -E 'test(/supabase/)'
+
+# Build, lint and test generated ESP32-P4 firmwares (downloads and builds ESP-IDF)
+[group('templates')]
+e2e-firmware:
+    cargo nextest run --test e2e --run-ignored only -E 'test(/_firmware_/)'
 
 # Re-lock the web.react template after editing its package.json: lock it with
 # and without web.supabase, and keep supabase-js's lines in `{if:}` blocks

@@ -44,6 +44,11 @@ recipe.
 - `just check`, `just test`, `just lint`, `just fmt`: the fast loop.
   `just dev` serves the site; it doesn't exit, so ask the user to run it.
 <!-- {endif:web.react} -->
+<!-- {if:rust.firmware} -->
+- `just check`, `just test`, `just lint`, `just fmt`: the fast loop.
+  `just flash` and `just monitor` follow the board's log and don't exit:
+  ask the user to run them.
+<!-- {endif:rust.firmware} -->
 <!-- {if:web.tauri} -->
 - `just tauri-dev` opens the app in a desktop window; it doesn't exit either.
 <!-- {endif:web.tauri} -->
@@ -62,6 +67,11 @@ recipe.
 
 <!-- {if:just} -->
 `just ci` green is the bar. Say which recipes ran when reporting a change.
+<!-- {if:rust.firmware} -->
+
+The gate builds the firmware but can't run it. On the board, the user runs
+`just flash` and reads the log it follows.
+<!-- {endif:rust.firmware} -->
 <!-- {endif:just} -->
 
 <!-- TODO: what the gate cannot catch here (hardware, a UI, a remote service),

@@ -1,10 +1,22 @@
 # ── Toolchain ─────────────────────────────────────────────
+# {if:rust.firmware}
+# Pinned: std doesn't build for ESP-IDF on later nightlies (their libc names
+# the `stat` time fields `st_atim`, std still reads `st_atime`).
+rust = pkgs.rust-bin.nightly."2026-10-19".default.override {
+  extensions = [
+    "llvm-tools-preview"
+    "rust-src"
+  ];
+};
+# {endif:rust.firmware}
+# {ifnot:rust.firmware}
 rust = pkgs.rust-bin.nightly.latest.default.override {
   extensions = [
     "llvm-tools-preview"
     "rust-src"
   ];
 };
+# {endif:rust.firmware}
 
 # {if:flake.package}
 naersk' = pkgs.callPackage inputs.naersk {

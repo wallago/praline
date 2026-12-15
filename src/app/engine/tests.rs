@@ -724,6 +724,47 @@ fn a_firmware_stays_out_of_the_workspace() {
 }
 
 #[test]
+fn a_firmware_builds_for_the_chip_and_tests_on_the_host() {
+    let tree = render_apps(&[], &["rust", "rust.firmware", "just"]);
+    let manifest: toml::Table = toml::from_str(text(&tree, "Cargo.toml")).unwrap();
+    // ESP-IDF only links for the chip: the library builds on the host too.
+    let esp = &manifest["target"]["cfg(target_os = \"espidf\")"]["dependencies"];
+    assert!(esp.get("esp-idf-svc").is_some());
+    assert!(manifest["dependencies"].get("esp-idf-svc").is_none());
+    let config: toml::Table = toml::from_str(text(&tree, ".cargo/config.toml")).unwrap();
+    assert_eq!(
+        config["build"]["target"].as_str(),
+        Some("riscv32imafc-esp-espidf")
+    );
+    assert!(text(&tree, "just/firmware.just").contains("--target {{ host }}"));
+    // Without Wi-Fi, no co-processor components.
+    assert!(!text(&tree, "Cargo.toml").contains("extra_components"));
+}
+
+#[test]
+fn firmware_wifi_pulls_the_co_processor_components() {
+    let tree = render_apps(&[], &["rust", "rust.firmware", "rust.firmware.wifi"]);
+    let manifest: toml::Table = toml::from_str(text(&tree, "Cargo.toml")).unwrap();
+    let components = manifest["package"]["metadata"]["esp-idf-sys"]["extra_components"]
+        .as_array()
+        .unwrap();
+    let names: Vec<&str> = components
+        .iter()
+        .filter_map(|c| c["remote_component"]["name"].as_str())
+        .collect();
+    assert_eq!(names, ["espressif/esp_wifi_remote", "espressif/esp_hosted"]);
+    assert!(text(&tree, "src/main.rs").contains("wifi::start("));
+}
+
+#[test]
+fn a_firmware_pins_the_flake_toolchain() {
+    let tree = render_apps(&[], &["rust", "rust.firmware", "flake"]);
+    let flake = text(&tree, "flake.nix");
+    assert!(flake.contains("nightly.\"2026-10-19\""));
+    assert!(!flake.contains("nightly.latest"));
+}
+
+#[test]
 fn the_root_gate_runs_each_app_ci_and_ci_runs_the_same() {
     let tree = three_apps();
     let justfile = text(&tree, "justfile");

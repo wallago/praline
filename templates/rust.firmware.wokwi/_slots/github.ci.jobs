@@ -1,0 +1,33 @@
+simulate:
+  name: Simulate
+  runs-on: ubuntu-latest
+  env:
+    WOKWI_CLI_TOKEN: ${{ secrets.WOKWI_CLI_TOKEN }}
+  steps:
+    - name: Checkout the repository
+      uses: actions/checkout@v7
+    - name: Install Nix
+      uses: nixbuild/nix-quick-install-action@v35
+    - name: Restore and cache Nix store
+      uses: nix-community/cache-nix-action@v7
+      with:
+        primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
+        restore-prefixes-first-match: nix-${{ runner.os }}-
+    # Skipped, not failed, in a repo without the WOKWI_CLI_TOKEN secret.
+    - name: Build the firmware image
+      if: env.WOKWI_CLI_TOKEN != ''
+      # {if:rust.firmware.wifi}
+      run: nix develop .#ci --command just image
+      env:
+        WIFI_SSID: Wokwi-GUEST
+      # {endif:rust.firmware.wifi}
+      # {ifnot:rust.firmware.wifi}
+      run: nix develop .#ci --command just image
+      # {endif:rust.firmware.wifi}
+    - name: Boot it until the heartbeat logs
+      if: env.WOKWI_CLI_TOKEN != ''
+      uses: wokwi/wokwi-ci-action@v1
+      with:
+        token: ${{ secrets.WOKWI_CLI_TOKEN }}
+        timeout: 60000
+        expect_text: up 0m

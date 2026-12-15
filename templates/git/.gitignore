@@ -19,6 +19,11 @@ target/
 # Coverage report from `just coverage`
 lcov.info
 # {endif:cargo.codecov}
+# {if:rust.firmware}
+
+# ESP-IDF, its compilers and Python env, fetched by the first build
+.embuild/
+# {endif:rust.firmware}
 
 # {endif:rust}
 # {if:web}

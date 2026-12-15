@@ -70,9 +70,15 @@ pub(crate) enum OptId {
     /// Base crate: `Cargo.toml`, entry point, args, config, error and prelude.
     #[strum(serialize = "rust.common")]
     RustCommon,
-    /// `no_std` firmware crate, flashed with probe-rs.
+    /// ESP32-P4 firmware crate on ESP-IDF's std, flashed with espflash.
     #[strum(serialize = "rust.firmware")]
     RustFirmware,
+    /// Wi-Fi station through the firmware's Wi-Fi co-processor.
+    #[strum(serialize = "rust.firmware.wifi")]
+    RustFirmwareWifi,
+    /// The firmware booted in Wokwi's simulator, locally and in CI.
+    #[strum(serialize = "rust.firmware.wokwi")]
+    RustFirmwareWokwi,
     /// Server module and its Cargo dependencies.
     #[strum(serialize = "rust.server")]
     RustServer,
@@ -186,6 +192,8 @@ impl OptId {
             Self::Rust => Self::def_rust(),
             Self::RustCommon => Self::def_rust_common(),
             Self::RustFirmware => Self::def_rust_firmware(),
+            Self::RustFirmwareWifi => Self::def_rust_firmware_wifi(),
+            Self::RustFirmwareWokwi => Self::def_rust_firmware_wokwi(),
             Self::RustServer => Self::def_rust_server(),
             Self::RustServerWS => Self::def_rust_server_ws(),
             Self::RustServerSupabase => Self::def_rust_server_supabase(),

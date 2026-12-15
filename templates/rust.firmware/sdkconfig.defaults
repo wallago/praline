@@ -1,0 +1,14 @@
+# ESP-IDF settings, applied over its defaults. `idf.py menuconfig` names
+# them all; a change here needs a clean build (`cargo clean -p esp-idf-sys`).
+
+# Rust's std wants more than the default 3.5 KB on the main task.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=16000
+
+# ── Board: fill in for yours ─────────────────────────────────
+# Chip revision: builds for v3.x boards don't boot on v1.x, and the reverse.
+# `espflash board-info` prints it.
+# CONFIG_ESP32P4_SELECTS_REV_LESS_V3=n
+# Flash size and the PSRAM in the package.
+# CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+# CONFIG_SPIRAM=y
+# {slot:firmware.sdkconfig}
