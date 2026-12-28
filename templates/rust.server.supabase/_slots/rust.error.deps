@@ -1,0 +1,3 @@
+/// Error from the HTTP client calling Supabase, or the answer it got.
+#[error("Supabase error: `{0}`")]
+Supabase(String),

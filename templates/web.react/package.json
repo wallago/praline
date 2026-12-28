@@ -17,6 +17,9 @@
     "fmt": "biome check --write"
   },
   "dependencies": {
+    {if:web.supabase}
+    "@supabase/supabase-js": "^2.120.0",
+    {endif:web.supabase}
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -1,0 +1,3 @@
+- `supabase/`: the database. `config.toml` sets up the local stack,
+  `migrations/` builds the schema, `seed.sql` fills the local database, and
+  `tests/database/` holds pgTAP tests of the schema and its policies.

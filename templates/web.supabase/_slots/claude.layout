@@ -1,0 +1,5 @@
+- `src/lib/supabase.ts`: the Supabase client, typed by `database.types.ts`,
+  which the `db-types` recipe regenerates from the local schema: never edit it
+  by hand. `supabase.db.test.ts` runs against the local stack (`test-live`).
+- `.env`: the local stack's URL and publishable key, safe to commit; a
+  deployed build reads its own from `.env.production`.

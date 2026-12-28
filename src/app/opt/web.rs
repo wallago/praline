@@ -9,6 +9,8 @@ use crate::app::{
 static WEB_REACT: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/web.react");
 /// `web.pages` templates.
 static WEB_PAGES: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/web.pages");
+/// `web.supabase` templates.
+static WEB_SUPABASE: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/web.supabase");
 /// `web.tauri` templates.
 static WEB_TAURI: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/templates/web.tauri");
 /// `web.tauri.android` templates.
@@ -51,6 +53,18 @@ impl OptId {
             _category: Some(Category::Release),
             emit: Emit::Dir(&WEB_PAGES),
             single_app_only: true,
+            ..OptDef::default()
+        }
+    }
+
+    /// Web Supabase option definition.
+    pub(super) fn def_web_supabase() -> OptDef {
+        OptDef {
+            parent: Some(Self::WebReact),
+            requires: &[Self::Supabase],
+            desc: "Typed Supabase client, its types generated from the migrations.",
+            _category: Some(Category::Build),
+            emit: Emit::Dir(&WEB_SUPABASE),
             ..OptDef::default()
         }
     }

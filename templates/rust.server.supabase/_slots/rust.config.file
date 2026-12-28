@@ -1,0 +1,9 @@
+
+[supabase]
+# Project URL: the local stack (`just db-start`) by default, or
+# "https://<project ref>.supabase.co".
+url = "http://127.0.0.1:54321"
+# File holding the project's secret key (Project settings > API keys), e.g. a
+# sops-nix secret. Without it, the key is read from $SUPABASE_SECRET_KEY.
+# Never commit the key.
+# key_file = "/run/secrets/supabase-key"
