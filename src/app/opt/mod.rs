@@ -122,9 +122,6 @@ pub(crate) enum OptId {
     /// GitHub Pages deploy of the built site.
     #[strum(serialize = "web.pages")]
     WebPages,
-    /// Installable PWA: manifest, icons and an offline service worker.
-    #[strum(serialize = "web.pwa")]
-    WebPwa,
     /// Typed Supabase client for the web app.
     #[strum(serialize = "web.supabase")]
     WebSupabase,
@@ -201,7 +198,6 @@ impl OptId {
             Self::Web => Self::def_web(),
             Self::WebReact => Self::def_web_react(),
             Self::WebPages => Self::def_web_pages(),
-            Self::WebPwa => Self::def_web_pwa(),
             Self::WebSupabase => Self::def_web_supabase(),
             Self::WebTauri => Self::def_web_tauri(),
             Self::WebTauriAndroid => Self::def_web_tauri_android(),

@@ -27,9 +27,6 @@ build *ARGS: install
 [group('dev')]
 check: install
     pnpm exec tsc --noEmit
-    # {if:web.pwa}
-    pnpm exec tsc --noEmit -p tsconfig.sw.json
-    # {endif:web.pwa}
     # {if:web.tauri}
     cargo check --manifest-path src-tauri/Cargo.toml --all-targets
     # {endif:web.tauri}
