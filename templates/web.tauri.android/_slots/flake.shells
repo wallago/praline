@@ -44,8 +44,8 @@ android =
       pkgs.jdk17
     ]
     ++ ciTools;
-    # zipalign and apksigner.
+    # zipalign and apksigner, and adb for `just android-dev`.
     shellHook = ''
-      export PATH="${sdk}/build-tools/${buildTools}:$PATH"
+      export PATH="${sdk}/build-tools/${buildTools}:${sdk}/platform-tools:$PATH"
     '';
   };
