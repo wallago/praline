@@ -19,9 +19,36 @@ android-keystore:
     echo "  base64 -w0 '$keystore' | gh secret set ANDROID_KEYSTORE_BASE64"
     echo "  gh secret set ANDROID_KEYSTORE_PASSWORD"
 
+# Run the app on the phone plugged in (or paired over Wi-Fi), reloading on change
+[group('android')]
+android-dev: android-init
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # The phone loads the page from this machine: Vite on 5173, its live
+    # reload socket on 1421. A firewall must let both in from the LAN.
+    echo "Phone not listed? \`adb devices\`; pair over Wi-Fi with \`adb pair\`."
+    cargo tauri android dev
+
+# Generate the Android project if it isn't there yet
+[private]
+android-init: install
+    #!/usr/bin/env bash
+    set -euo pipefail
+    test -n "${ANDROID_HOME:-}" || { echo "✗ no Android SDK: run it in \`nix develop .#android\`" >&2; exit 1; }
+    # The Android project is generated, not committed: `tauri.conf.json` and
+    # `src-tauri/icons/` are its sources.
+    test -d src-tauri/gen/android && exit 0
+    cargo tauri android init --ci --skip-targets-install
+    # `tauri icon` writes the launcher icons into the `gen/android` next to
+    # its output folder: point a scratch `gen` at ours, and drop the rest.
+    scratch="$(mktemp -d)"
+    ln -s "$PWD/src-tauri/gen" "$scratch/gen"
+    cargo tauri icon src-tauri/icons/icon.png --output "$scratch/icons"
+    rm -rf "$scratch"
+
 # Build the release APK for arm64 phones and sign it. Usage: just apk [OUT_DIR]
 [group('android')]
-apk OUT=".": install
+apk OUT=".": android-init
     #!/usr/bin/env bash
     set -euo pipefail
     fail() { echo "✗ $1" >&2; exit 1; }
@@ -34,17 +61,6 @@ apk OUT=".": install
         export ANDROID_KEYSTORE_PASSWORD
     fi
 
-    # The Android project is generated, not committed: `tauri.conf.json` and
-    # `src-tauri/icons/` are its sources.
-    if [ ! -d src-tauri/gen/android ]; then
-        cargo tauri android init --ci --skip-targets-install
-        # `tauri icon` writes the launcher icons into the `gen/android` next to
-        # its output folder: point a scratch `gen` at ours, and drop the rest.
-        scratch="$(mktemp -d)"
-        ln -s "$PWD/src-tauri/gen" "$scratch/gen"
-        cargo tauri icon src-tauri/icons/icon.png --output "$scratch/icons"
-        rm -rf "$scratch"
-    fi
     cargo tauri android build --apk --target aarch64 --ci
 
     mapfile -t unsigned < <(find src-tauri/gen/android/app/build/outputs/apk -name '*-release-unsigned.apk')
